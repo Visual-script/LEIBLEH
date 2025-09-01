@@ -1,0 +1,207 @@
+-- Ja-Yunn Hub Combined Script
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+-- =======================
+-- 1️⃣ Welcome Tab
+-- =======================
+local welcomeGui = Instance.new("ScreenGui")
+welcomeGui.Name = "JaYunnWelcome"
+welcomeGui.ResetOnSpawn = false
+welcomeGui.Parent = playerGui
+
+local welcomeFrame = Instance.new("Frame")
+welcomeFrame.Size = UDim2.new(0, 300, 0, 100)
+welcomeFrame.Position = UDim2.new(0.5, -150, 0.5, -50)
+welcomeFrame.BackgroundColor3 = Color3.fromRGB(20,20,25)
+welcomeFrame.BorderSizePixel = 0
+welcomeFrame.Parent = welcomeGui
+Instance.new("UICorner", welcomeFrame).CornerRadius = UDim.new(0,10)
+
+local welcomeText = Instance.new("TextLabel")
+welcomeText.Text = "Welcome to Ja-Yunn Hub"
+welcomeText.Font = Enum.Font.FredokaOne
+welcomeText.TextSize = 20
+welcomeText.TextColor3 = Color3.fromRGB(255,255,255)
+welcomeText.BackgroundTransparency = 1
+welcomeText.Size = UDim2.new(1,0,1,0)
+welcomeText.Parent = welcomeFrame
+
+-- Show Welcome for 3 sec
+task.delay(3,function()
+    welcomeGui:Destroy()
+end)
+
+-- =======================
+-- 2️⃣ Loading Screen
+-- =======================
+local loadingGui = Instance.new("ScreenGui")
+loadingGui.Name = "JaYunnLoading"
+loadingGui.ResetOnSpawn = false
+loadingGui.Parent = playerGui
+
+local loadingFrame = Instance.new("Frame")
+loadingFrame.Size = UDim2.new(0,400,0,40)
+loadingFrame.Position = UDim2.new(0.5,-200,0.5,-20)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(25,25,30)
+loadingFrame.BorderSizePixel = 0
+loadingFrame.Parent = loadingGui
+Instance.new("UICorner", loadingFrame).CornerRadius = UDim.new(0,10)
+
+local loadingBar = Instance.new("Frame")
+loadingBar.Size = UDim2.new(0,0,1,0)
+loadingBar.Position = UDim2.new(0,0,0,0)
+loadingBar.BackgroundColor3 = Color3.fromRGB(255,200,0)
+loadingBar.Parent = loadingFrame
+Instance.new("UICorner", loadingBar).CornerRadius = UDim.new(0,10)
+
+-- Fill to 100% in 20 seconds
+local fillTime = 20
+local startTime = tick()
+while tick() - startTime < fillTime do
+    local progress = (tick() - startTime)/fillTime
+    loadingBar.Size = UDim2.new(progress,0,1,0)
+    task.wait(0.1)
+end
+loadingBar.Size = UDim2.new(1,0,1,0)
+task.wait(0.5)
+loadingGui:Destroy()
+
+-- =======================
+-- 3️⃣ Main Menu
+-- =======================
+local mainGui = Instance.new("ScreenGui")
+mainGui.Name = "JaYunnMenu"
+mainGui.ResetOnSpawn = false
+mainGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0,300,0,360)
+mainFrame.Position = UDim2.new(0.5,-150,0.5,-180)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20,20,25)
+mainFrame.Active = true
+mainFrame.Parent = mainGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0,10)
+
+-- Drag
+local dragging = false
+local dragStart, startPos
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+mainFrame.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType==Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+delta.X, startPos.Y.Scale, startPos.Y.Offset+delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Title
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Text = "Ja-Yunn Hub"
+titleLabel.Font = Enum.Font.FredokaOne
+titleLabel.TextSize = 18
+titleLabel.TextColor3 = Color3.fromRGB(255,255,130)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Size = UDim2.new(1,0,0,30)
+titleLabel.Position = UDim2.new(0,0,0,5)
+titleLabel.Parent = mainFrame
+
+-- =======================
+-- Buttons
+-- =======================
+local buttonNames = {
+    "Trade Freeze",
+    "Egg Randomizer",
+    "Pet Leveler",
+    "Extra Script"
+}
+
+local function createButton(text, y)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0,260,0,36)
+    btn.Position = UDim2.new(0.5,-130,0,y)
+    btn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    btn.Text = text
+    btn.Font = Enum.Font.FredokaOne
+    btn.TextSize = 16
+    btn.TextColor3 = Color3.fromRGB(40,40,40)
+    btn.Parent = mainFrame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0,6)
+    return btn
+end
+
+local buttons = {}
+for i,name in ipairs(buttonNames) do
+    buttons[i] = createButton(name, 40+(i-1)*50)
+end
+
+-- =======================
+-- 4️⃣ Scripts Actions
+-- =======================
+-- Trade Freeze (Button 1)
+buttons[1].MouseButton1Click:Connect(function()
+    -- Change tool name to Ja-Yunn
+    for _, tool in pairs(player.Backpack:GetChildren()) do
+        if tool:IsA("Tool") then
+            tool.Name = "Ja-Yunn"
+        end
+    end
+end)
+
+-- Egg Randomizer (Button 2)
+buttons[2].MouseButton1Click:Connect(function()
+    -- Just a placeholder effect: rename all eggs
+    for _, obj in pairs(game.Workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj.Name:find("Egg") then
+            obj.Name = "Ja-Yunn"
+        end
+    end
+end)
+
+-- Pet Leveler (Button 3)
+buttons[3].MouseButton1Click:Connect(function()
+    -- Rename equipped pet tool
+    local char = player.Character or player.CharacterAdded:Wait()
+    for _, tool in pairs(char:GetChildren()) do
+        if tool:IsA("Tool") and tool.Name:find("Age") then
+            tool.Name = "Ja-Yunn"
+        end
+    end
+end)
+
+-- Extra Script (Button 4)
+buttons[4].MouseButton1Click:Connect(function()
+    -- Placeholder: rename any Tool
+    for _, tool in pairs(player.Backpack:GetChildren()) do
+        if tool:IsA("Tool") then
+            tool.Name = "Ja-Yunn"
+        end
+    end
+end)
+
+-- =======================
+-- Footer
+-- =======================
+local footer = Instance.new("TextLabel")
+footer.Text = "Tiktok: @yawiyawiyawiz1"
+footer.Font = Enum.Font.FredokaOne
+footer.TextSize = 12
+footer.TextColor3 = Color3.fromRGB(180,180,180)
+footer.BackgroundTransparency = 1
+footer.Size = UDim2.new(1,0,0,20)
+footer.Position = UDim2.new(0,0,1,-22)
+footer.Parent = mainFrame
